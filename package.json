@@ -1,0 +1,51 @@
+{
+  "name": "yz-race-coach",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "YZ Race Coach - Arabic, offline-first 5-day walk/run race preparation app",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4175 --strictPort --host 127.0.0.1",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "icons": "node scripts/make-icons.mjs",
+    "ios:prepare": "node scripts/ios-prepare.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "^1.3.2",
+    "@capacitor-community/keep-awake": "^8.0.1",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/share": "^8.0.4",
+    "@capacitor/splash-screen": "^8.0.3",
+    "@capacitor/status-bar": "^8.0.5",
+    "@fontsource-variable/readex-pro": "^6.0.1",
+    "framer-motion": "^15.0.3",
+    "idb": "^8.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fake-indexeddb": "^6.2.9",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

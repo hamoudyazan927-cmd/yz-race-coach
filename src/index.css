@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/readex-pro';
+
+@theme inline {
+  --font-sans: 'Readex Pro Variable', -apple-system, system-ui, sans-serif;
+  --color-bg: var(--bg); --color-card: var(--card); --color-ink: var(--ink); --color-mute: var(--mute); --color-line: var(--line);
+  --color-accent: var(--accent); --color-on-accent: var(--on-accent); --color-accent-soft: var(--accent-soft);
+  --color-calm: var(--calm); --color-calm-soft: var(--calm-soft); --color-ok: var(--ok);
+  --color-warn-soft: var(--warn-soft); --color-warn-ink: var(--warn-ink); --color-danger: var(--danger); --color-danger-soft: var(--danger-soft);
+}
+:root {
+  color-scheme: light;
+  --bg: #eef1f4; --card: #ffffff; --ink: #16202b; --mute: #52606c; --line: #d3dae0;
+  --accent: #c2371d; --on-accent: #ffffff; --accent-soft: #fae5df; --calm: #1b5e86; --calm-soft: #dfecf4; --ok: #1c7347;
+  --warn-soft: #fff0d2; --warn-ink: #6f4400; --danger: #a3122a; --danger-soft: #fbe2e5;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e141b; --card: #18212b; --ink: #edf2f6; --mute: #a0adb9; --line: #2d3945;
+  --accent: #f26a4e; --on-accent: #1c0a05; --accent-soft: #3c2019; --calm: #74b8df; --calm-soft: #18313f; --ok: #62c793;
+  --warn-soft: #3a2c10; --warn-ink: #f5cf87; --danger: #ff8593; --danger-soft: #42191f;
+}
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font-sans); background: var(--bg); color: var(--ink); min-height: 100dvh; line-height: 1.65; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+button, a { touch-action: manipulation; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--calm); outline-offset: 2px; }
+input, select { font-size: 16px; } /* smaller sizes make iOS zoom in on focus */
+.num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

@@ -1,0 +1,66 @@
+# Builds an UNSIGNED IPA. No Apple account, certificate or secret is used; the owner signs it before installing.
+name: Build unsigned IPA
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+permissions: { contents: write } # to attach the IPA to the GitHub release
+jobs:
+  ipa:
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-15' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Select Xcode 26
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+          xcodebuild -version
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Generate the iOS project
+        run: |
+          npx cap add ios
+          node scripts/ios-prepare.mjs
+          npx cap sync ios
+          plutil -lint ios/App/App/Info.plist
+      - name: Build for iPhone (no signing)
+        run: |
+          set -o pipefail
+          cd ios/App
+          xcodebuild archive -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee "$RUNNER_TEMP/build.log" | tail -n 25 || { grep -n "error:" "$RUNNER_TEMP/build.log"; exit 1; }
+      - name: Package and verify
+        run: |
+          mkdir Payload
+          cp -R "$RUNNER_TEMP"/app.xcarchive/Products/Applications/App.app Payload/
+          A=Payload/App.app; P=/usr/libexec/PlistBuddy
+          test "$($P -c 'Print :CFBundleIdentifier' $A/Info.plist)" = app.yzracecoach
+          $P -c 'Print :UIBackgroundModes' $A/Info.plist | grep -q location
+          $P -c 'Print :NSLocationWhenInUseUsageDescription' $A/Info.plist
+          lipo -info "$A/$($P -c 'Print :CFBundleExecutable' $A/Info.plist)" | grep arm64
+          test -f $A/public/index.html
+          test ! -e $A/public/profile.json
+          zip -qry YZ-Race-Coach.ipa Payload
+          ls -l YZ-Race-Coach.ipa
+      - name: Launch it in the iPhone simulator
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items(), reverse=True) if 'iOS' in r for d in l if d['name'].startswith('iPhone')))")
+          (cd ios/App && xcodebuild build -project App.xcodeproj -scheme App -configuration Debug -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/sim" -quiet)
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" "$RUNNER_TEMP/sim/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$SIM" app.yzracecoach
+          sleep 15
+          xcrun simctl io "$SIM" screenshot simulator.png
+          xcrun simctl spawn "$SIM" launchctl list | grep app.yzracecoach
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: YZ-Race-Coach-ipa, path: "YZ-Race-Coach.ipa\nsimulator.png", if-no-files-found: warn }
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Unsigned IPA. Sign it with your own tool before installing."
+          gh release upload "$GITHUB_REF_NAME" YZ-Race-Coach.ipa simulator.png --clobber

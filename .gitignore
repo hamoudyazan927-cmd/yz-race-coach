@@ -1,0 +1,9 @@
+node_modules/
+dist/
+/ios/
+*.ipa
+.env*
+test-results/
+playwright-report/
+my-data/
+profile.json
