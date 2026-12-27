@@ -6,7 +6,8 @@ on:
 permissions: { contents: write } # to attach the IPA to the GitHub release
 jobs:
   ipa:
-    runs-on: ${{ vars.IOS_RUNNER || 'macos-15' }}
+    # Standard free Intel runner: Apple-silicon runners often queue for a long time. Override with the IOS_RUNNER variable.
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
